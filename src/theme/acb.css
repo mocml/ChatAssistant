@@ -1,0 +1,9 @@
+.theme-acb {
+    --color-primary: #005A9E;
+    --color-primary-foreground: #ffffff;
+    --color-background: #F0F4F8;
+    --color-surface: #ffffff;
+    --color-border: #D1D5DB;
+    --color-muted: #E1E7EC;
+    --color-muted-foreground: #4B5563;
+  }

@@ -1,0 +1,62 @@
+@import "tailwindcss";
+@import './theme/acb.css';
+@import './theme/tbp.css';
+
+@font-face {
+  font-family: 'Inter';
+  src: url(./assets/fonts/InterVariable.woff2) format('woff2');
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@theme inline {
+  /* Mapping semantic colors to our dynamic CSS variables */
+  --color-primary: var(--color-primary);
+  --color-primary-foreground: var(--color-primary-foreground);
+  --color-background: var(--color-background);
+  --color-layout: var(--color-layout);
+  --color-surface: var(--color-surface);
+  --color-border: var(--color-border);
+  --color-muted: var(--color-muted);
+  --color-muted-foreground: var(--color-muted-foreground);
+
+  /* Custom utility values */
+  --text-tiny: 11px;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 14px;
+  --text-lg: 16px;
+  --text-xl: 18px;
+  --font-weight-normal: 420;
+}
+
+/* Base / Default Dynamic Variable Definitions */
+:root,
+.theme-default {
+  --color-primary: #383638;
+  --color-primary-foreground: #ffffff;
+  --color-background: #fafafa;
+  --color-layout: #f3f3f3;
+  --color-surface: #ffffff;
+  --color-border: #e4e4e7;
+  --color-muted: #f4f4f5;
+  --color-muted-foreground: #71717a;
+}
+
+@layer base {
+  * {
+    color: var(--color-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-family: 'Inter', system-ui, Avenir, Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    font-size: 12px;
+  }
+
+  body {
+    background-color: var(--color-background);
+  }
+}

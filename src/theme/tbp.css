@@ -1,0 +1,9 @@
+  .theme-tbp {
+    --color-primary: #D97706;
+    --color-primary-foreground: #ffffff;
+    --color-background: #FFFBEB;
+    --color-surface: #ffffff;
+    --color-border: #FDE68A;
+    --color-muted: #FEF3C7;
+    --color-muted-foreground: #92400E;
+  }
