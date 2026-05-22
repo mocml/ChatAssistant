@@ -18,6 +18,7 @@ export interface Conversation {
   updated_at: number;
   apiConversationId?: string;
   messages?: Message[];
+  historyLoaded?: boolean;
 }
 
 export interface ConversationListResponse {
@@ -26,7 +27,59 @@ export interface ConversationListResponse {
   limit: number;
 }
 
+export interface ApiMessageItem {
+  id: string;
+  conversation_id: string;
+  query: string;
+  answer: string;
+  created_at: number; // UNIX epoch timestamp (seconds)
+}
+
+export interface ApiMessageListResponse {
+  data: ApiMessageItem[];
+  has_more: boolean;
+  limit: number;
+}
+
 export const chatApi = {
+  getChatHistory: async (userId: string, apiConversationId: string): Promise<Message[]> => {
+    const response = await apiClient.get<ApiResponse<ApiMessageListResponse>>('/ai/messages', {
+      params: {
+        user: userId,
+        conversation_id: apiConversationId,
+      },
+    });
+
+    if (response.data.success && response.data.data) {
+      const apiMessages = response.data.data.data || [];
+      const messages: Message[] = [];
+
+      apiMessages.forEach((item) => {
+        // Explode into user and assistant messages
+        if (item.query) {
+          messages.push({
+            id: `${item.id}-user`,
+            text: item.query,
+            sender: 'user',
+            timestamp: item.created_at * 1000,
+          });
+        }
+        if (item.answer) {
+          messages.push({
+            id: `${item.id}-ai`,
+            text: item.answer,
+            sender: 'ai',
+            timestamp: item.created_at * 1000 + 100,
+          });
+        }
+      });
+
+      // Sort chronologically (oldest to newest)
+      return messages.sort((a, b) => a.timestamp - b.timestamp);
+    }
+    return [];
+  },
+
   getConversations: async (userId: string, limit = 20, lastId = ''): Promise<Conversation[]> => {
     const response = await apiClient.get<ApiResponse<ConversationListResponse>>('/ai/conversations', {
       params: {

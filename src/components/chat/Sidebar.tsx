@@ -96,8 +96,7 @@ export const Sidebar: React.FC = () => {
   }, [user?.userId, fetchConversations]);
 
   const handleNewChat = () => {
-    const title = `Chat ${conversations.length + 1}`;
-    addConversation(title);
+    setActiveConversation(null);
   };
 
   const ToggleIcon = () => {
@@ -113,7 +112,7 @@ export const Sidebar: React.FC = () => {
     <div
       className={cn(
         "h-full flex flex-col bg-surface select-none border-x border-border transition-all duration-300 ease-in-out relative overflow-hidden shrink-0",
-        isCollapsed ? "w-[56px]" : "w-[240px]"
+        isCollapsed ? "w-14" : "w-70"
       )}
     >
       {/* Header Area */}
@@ -129,15 +128,19 @@ export const Sidebar: React.FC = () => {
         <Tooltip content={isCollapsed ? "Cuộc hội thoại mới" : "Cuộc hội thoại mới"} relationship="label" positioning="after" showDelay={800}>
           <div
             className={cn(
-              "flex justify-start items-center cursor-pointer rounded-md hover:bg-muted text-primary-foreground hover:opacity-90 transition-all duration-300 shrink-0",
+              "flex justify-start items-center cursor-pointer rounded-md transition-all duration-300 shrink-0",
+              activeConversationId === null
+                ? "bg-muted text-primary font-semibold"
+                : "text-primary-foreground hover:bg-muted hover:opacity-90",
+              isCollapsed ? "justify-center" : "w-full"
             )}
             onClick={handleNewChat}
           >
-            <div className="p-2 hover:bg-muted rounded-md">
+            <div className="p-2 rounded-md">
               <SquarePen size={18} className="shrink-0 stroke-2" />
             </div>
             <span className={cn(
-              "whitespace-nowrap font-semibold transition-all duration-300 ease-in-out overflow-hidden",
+              "whitespace-nowrap font-semibold text-base transition-all duration-300 ease-in-out overflow-hidden",
               isCollapsed ? "max-w-0 opacity-0 ml-0" : "max-w-[150px] opacity-100 ml-1"
             )}>
               New Chat
@@ -147,9 +150,9 @@ export const Sidebar: React.FC = () => {
       </div>
 
       {/* Conversation List */}
-      <div className="flex-1 overflow-y-auto thin-scrollbar  scrollbar-thumb-slate-200 px-4 flex flex-col gap-1">
+      <div className="flex-1 overflow-y-auto thin-scrollbar  scrollbar-thumb-gray-300 px-4 flex flex-col gap-1">
         {!isCollapsed && <>
-          {isLoading ? (
+          {isLoading && conversations.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-10 gap-2">
               <Spinner size="tiny" label={!isCollapsed ? "Đang tải..." : ""} />
             </div>

@@ -11,6 +11,8 @@ interface ChatState {
   
   setActiveConversation: (id: string | null) => void;
   fetchConversations: (userId: string) => Promise<void>;
+  fetchHistory: (userId: string, conversationId: string, apiConversationId: string) => Promise<void>;
+  promoteTempConversation: (tempId: string, realId: string, userId: string) => Promise<void>;
   addConversation: (title: string) => string;
   addMessage: (conversationId: string, message: Omit<Message, 'id' | 'timestamp'>) => void;
   updateLastAIMessage: (conversationId: string, text: string) => void;
@@ -43,6 +45,86 @@ export const useChatStore = create<ChatState>()(
         }
       },
 
+      fetchHistory: async (userId, conversationId, apiConversationId) => {
+        try {
+          const historyMessages = await chatApi.getChatHistory(userId, apiConversationId);
+          set((state) => ({
+            conversations: state.conversations.map((conv) =>
+              conv.id === conversationId
+                ? {
+                    ...conv,
+                    messages: historyMessages,
+                    historyLoaded: true,
+                  }
+                : conv
+            ),
+          }));
+        } catch (error) {
+          console.error('Failed to fetch chat history', error);
+          throw error;
+        }
+      },
+
+      promoteTempConversation: async (tempId, realId, userId) => {
+        try {
+          const serverConversations = await chatApi.getConversations(userId);
+          
+          // Get the current messages of the temp conversation in state
+          const state = get();
+          const tempConv = state.conversations.find((c) => c.id === tempId);
+          const messages = tempConv?.messages || [];
+
+          // Find the conversation with realId in the fetched list
+          const serverConv = serverConversations.find((c) => c.id === realId);
+
+          if (serverConv) {
+            // Found on server, merge messages and remove temporary one
+            const updatedConversations = serverConversations.map((conv) =>
+              conv.id === realId
+                ? {
+                    ...conv,
+                    messages: messages,
+                    historyLoaded: true,
+                  }
+                : conv
+            );
+            set({
+              conversations: updatedConversations,
+              activeConversationId: realId,
+            });
+          } else {
+            // Fallback: server hasn't indexed it yet, convert the temp conversation
+            set((state) => ({
+              conversations: state.conversations.map((conv) =>
+                conv.id === tempId
+                  ? {
+                      ...conv,
+                      id: realId,
+                      apiConversationId: realId,
+                    }
+                  : conv
+              ),
+              activeConversationId: realId,
+            }));
+          }
+        } catch (error) {
+          console.error('Failed to promote temporary conversation', error);
+          // Fallback on error: convert the temp conversation
+          set((state) => ({
+            conversations: state.conversations.map((conv) =>
+              conv.id === tempId
+                ? {
+                    ...conv,
+                    id: realId,
+                    apiConversationId: realId,
+                  }
+                : conv
+            ),
+            activeConversationId: realId,
+          }));
+        }
+      },
+
       addConversation: (title) => {
         const id = Date.now().toString();
         const now = Math.floor(Date.now() / 1000);
@@ -55,6 +137,7 @@ export const useChatStore = create<ChatState>()(
           created_at: now,
           updated_at: now,
           messages: [],
+          historyLoaded: true,
         };
         set((state) => ({
           conversations: [newConversation, ...state.conversations],
