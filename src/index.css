@@ -47,7 +47,7 @@
 }
 
 @layer base {
-  * {
+  *:not(.katex, .katex *) {
     color: var(--color-primary);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -55,7 +55,7 @@
     line-height: 1.5;
     font-weight: 400;
     letter-spacing: 0.015em;
-    font-size: 12px;
+    font-size: 14px;
   }
 
   body {
@@ -86,10 +86,12 @@
     left: -35%;
     right: 100%;
   }
+
   60% {
     left: 100%;
     right: -90%;
   }
+
   100% {
     left: 100%;
     right: -90%;
@@ -101,10 +103,12 @@
     left: -200%;
     right: 100%;
   }
+
   60% {
     left: 107%;
     right: -8%;
   }
+
   100% {
     left: 107%;
     right: -8%;
@@ -143,4 +147,36 @@
   will-change: left, right;
   animation: loading-slide-short 2.1s cubic-bezier(0.165, 0.84, 0.44, 1) infinite;
   animation-delay: 1.15s;
+}
+
+@keyframes custom-bounce-up {
+
+  0%,
+  100% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0.8, 0, 1, 1);
+  }
+
+  50% {
+    transform: translateY(-12px);
+    animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
+  }
+}
+
+.animate-custom-bounce {
+  animation: custom-bounce-up 1s infinite;
+}
+
+.delay-1 {
+  animation-delay: -0.3s;
+}
+
+.delay-2 {
+  animation-delay: -0.15s;
+}
+
+/* FIX KATEX MATH OVERRIDES */
+.katex {
+  line-height: normal;
+  letter-spacing: normal;
 }

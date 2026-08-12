@@ -8,4 +8,13 @@ export default defineConfig({
     react(),
     tailwindcss(),
   ],
+  server: {
+    proxy: {
+      '/api': {
+        target: 'https://mbf.xtransform.vn',
+        changeOrigin: true,
+        secure: false,
+      },
+    },
+  },
 })
